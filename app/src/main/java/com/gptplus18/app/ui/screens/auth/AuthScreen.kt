@@ -173,7 +173,7 @@ fun AuthScreen(
 
             Text(
                 "\u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064a \u0628\u0644\u0627 \u0642\u064a\u0648\u062f",
-                fontSize = 14.sp,
+                fontSize = 16.sp,
                 color = TextSecondary,
                 textAlign = TextAlign.Center,
                 letterSpacing = 0.5.sp,
@@ -199,12 +199,12 @@ fun AuthScreen(
                         .padding(12.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("\u26a0\ufe0f", fontSize = 9.8.sp)
+                        Text("\u26a0\ufe0f", fontSize = 12.sp)
                         Spacer(Modifier.width(8.dp))
                         Text(
                             err,
                             color = Color(0xFFFF7A7A),
-                            fontSize = 9.sp,
+                            fontSize = 12.sp,
                         )
                     }
                 }
@@ -218,12 +218,12 @@ fun AuthScreen(
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("\ud83d\udd12", fontSize = 9.sp)
+                Text("\ud83d\udd12", fontSize = 12.sp)
                 Spacer(Modifier.width(6.dp))
                 Text(
                     "\u062f\u062e\u0648\u0644 \u0622\u0645\u0646 \u0628\u062d\u0633\u0627\u0628 Google",
                     color = TextTertiary,
-                    fontSize = 9.sp,
+                    fontSize = 12.sp,
                     letterSpacing = 0.3.sp,
                 )
             }
@@ -234,7 +234,7 @@ fun AuthScreen(
             Text(
                 "\u0628\u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0623\u0646\u062a \u062a\u0648\u0627\u0641\u0642 \u0639\u0644\u0649\n\u0627\u0644\u0634\u0631\u0648\u0637 \u0648\u0627\u0644\u0623\u062d\u0643\u0627\u0645 \u0648\u0633\u064a\u0627\u0633\u0629 \u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629",
                 color = TextTertiary,
-                fontSize = 9.sp,
+                fontSize = 12.sp,
                 textAlign = TextAlign.Center,
                 lineHeight = 15.sp,
             )
@@ -257,7 +257,7 @@ fun AuthScreen(
                 Text(
                     "\u2066GPT+18 \u00b7 v" + com.gptplus18.app.BuildConfig.VERSION_NAME + "\u2069",
                     color = TextTertiary,
-                    fontSize = 9.sp,
+                    fontSize = 12.sp,
                     letterSpacing = 0.5.sp,
                 )
             }
@@ -343,7 +343,7 @@ private fun GoogleSignInButton(
                 Text(
                     "\u062c\u0627\u0631\u064a \u0627\u0644\u062f\u062e\u0648\u0644...",
                     color = TextPrimary,
-                    fontSize = 10.6.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
             } else {
@@ -357,7 +357,7 @@ private fun GoogleSignInButton(
                 ) {
                     Text(
                         "G",
-                        fontSize = 12.6.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Black,
                         color = Color(0xFF4285F4),
                     )
@@ -366,7 +366,7 @@ private fun GoogleSignInButton(
                 Text(
                     "\u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0628\u062d\u0633\u0627\u0628 Google",
                     color = TextPrimary,
-                    fontSize = 11.3.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.3.sp,
                 )

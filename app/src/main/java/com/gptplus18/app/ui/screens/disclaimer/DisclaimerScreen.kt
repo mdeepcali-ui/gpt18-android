@@ -26,6 +26,10 @@ import com.gptplus18.app.ui.theme.LocalAppColors
 import com.gptplus18.app.ui.theme.TextPrimary
 import com.gptplus18.app.ui.theme.TextSecondary
 import java.util.Locale
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import android.net.Uri
 
 // ═══════════════════════════════════════════════════════════════
 // ⭐ v2.0: شاشة الشروط + سياسة الخصوصية — تصميم احترافي
@@ -40,6 +44,7 @@ fun DisclaimerScreen(
 ) {
     val colors = LocalAppColors.current
     val isArabic = Locale.getDefault().language == "ar"
+    val context = LocalContext.current
 
     // ═══ النصوص ═══
     val title = if (isArabic) "الشروط والخصوصية" else "Terms & Privacy"
@@ -65,13 +70,13 @@ fun DisclaimerScreen(
     val section2Body = if (isArabic) """
 • نحفظ بريدك الإلكتروني واسمك لتسجيل الدخول فقط.
 • صورتك الشخصية اختيارية ويمكنك حذفها في أي وقت.
-• محادثاتك مشفّرة ولا تُشارك مع أي طرف ثالث.
+• محادثاتك مشفّرة أثناء النقل. تُرسل نصوصك لمزوّدي الذكاء الاصطناعي لمعالجة طلبك فقط.
 • لا نبيع بياناتك ولا نستخدمها للإعلانات.
 • لك الحق في حذف حسابك وبياناتك نهائياً في أي وقت.
 """.trim() else """
 • We store your email and name for login only.
 • Profile picture is optional; you can delete it anytime.
-• Your chats are encrypted and never shared with third parties.
+• Your chats are encrypted in transit. Text is sent to AI providers only to process your request.
 • We never sell your data or use it for ads.
 • You can permanently delete your account and data anytime.
 """.trim()
@@ -149,6 +154,25 @@ fun DisclaimerScreen(
                     iconColor = GREEN_SUCCESS,
                     title = section2Title,
                     body = section2Body,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = if (isArabic) "→ اقرأ السياسة الكاملة" else "→ Read full policy",
+                    color = BLUE_PRIMARY,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .clickable {
+                            try {
+                                context.startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://gptplus18.com/privacy")
+                                    )
+                                )
+                            } catch (_: Exception) {}
+                        }
+                        .padding(horizontal = 4.dp, vertical = 6.dp)
                 )
                 Spacer(Modifier.height(12.dp))
                 SectionCard(

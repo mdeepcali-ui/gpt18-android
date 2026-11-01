@@ -30,7 +30,7 @@ android {
         // مضمون: > 30,000,070 (النسخة الحالية)
         val _epochMinutes: Long = System.currentTimeMillis() / 60_000L
         versionCode = 30000070
-        versionName = "5.6.0"
+        versionName = "5.7.0"
         vectorDrawables { useSupportLibrary = true }
 
         buildConfigField("String", "BASE_URL", "\"http://144.225.8.248:8000/\"")
