@@ -153,6 +153,7 @@ class StreamingClient {
                                 }
                                 trySend(StreamEvent.MediaAction(
                                     type = mType, prompt = ma.optString("prompt", ""), style = ma.optString("style", "realistic"),
+                                    targetUrl = if (ma.has("target_url") && !ma.isNull("target_url")) ma.optString("target_url") else null, label = mLabel,
                                 ))
                             } catch (e: Exception) { trySend(StreamEvent.Error("media_action error: ${e.message}")) }
                         }
@@ -344,6 +345,7 @@ class StreamingClient {
                                 }
                                 trySend(StreamEvent.MediaAction(
                                     type = mType, prompt = ma.optString("prompt", ""), style = ma.optString("style", "realistic"),
+                                    targetUrl = if (ma.has("target_url") && !ma.isNull("target_url")) ma.optString("target_url") else null, label = mLabel,
                                 ))
                             } catch (e: Exception) { trySend(StreamEvent.Error("media_action error: ${e.message}")) }
                         }
