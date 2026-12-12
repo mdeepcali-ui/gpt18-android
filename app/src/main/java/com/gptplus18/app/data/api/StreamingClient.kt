@@ -139,6 +139,19 @@ class StreamingClient {
                                 trySend(StreamEvent.ThinkingDelta(td))
                             }
                         }
+                        // ⭐ media_action — زر تأكيد (بدل التنفيذ الفوري)
+                        obj.has("media_action") -> {
+                            try {
+                                val ma = obj.getJSONObject("media_action")
+                                trySend(StreamEvent.MediaAction(
+                                    type = ma.optString("type", "image_create"),
+                                    prompt = ma.optString("prompt", ""),
+                                    style = ma.optString("style", "realistic"),
+                                    targetUrl = if (ma.has("target_url") && !ma.isNull("target_url")) ma.optString("target_url") else null,
+                                    label = ma.optString("label", "🎨 إنشاء صورة"),
+                                ))
+                            } catch (_: Exception) { }
+                        }
                         // ⭐ الرد الفعلي (يُضاف حرف بحرف)
                         obj.has("final_content") -> {
                             // ⭐ v5.0.2: الرد كامل دفعة وحدة
@@ -499,6 +512,13 @@ sealed class StreamEvent {
     data class Status(val text: String, val mediaType: String = "") : StreamEvent()
     data class ImageUrl(val url: String, val prompt: String = "") : StreamEvent()
     data class AudioUrl(val url: String, val title: String? = null) : StreamEvent()
+    data class MediaAction(
+        val type: String,
+        val prompt: String,
+        val style: String,
+        val targetUrl: String?,
+        val label: String,
+    ) : StreamEvent()
     data class Done(
         val sessionId: Int,
         val thinking: String,

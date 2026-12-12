@@ -43,6 +43,7 @@ data class ChatUiState(
     val isOnline: Boolean = true,
     val currentMode: ChatMode = ChatMode.CHAT,
     val pendingMediaType: String? = null,  // ⭐ v2.0: "song" / "video" / "image" / null
+    val pendingMediaAction: StreamEvent.MediaAction? = null,
     val codeFiles: List<com.gptplus18.app.data.api.CodeFileItem> = emptyList(),
     val codeZipUrl: String? = null,
     val isSubscribed: Boolean = false,
@@ -424,6 +425,9 @@ class ChatViewModel @Inject constructor(
                     newMsgs[lastIdx] = newMsgs[lastIdx].copy(audioUrl = ev.url)
                     _state.value = _state.value.copy(messages = newMsgs)
                 }
+            }
+            is StreamEvent.MediaAction -> {
+                _state.value = _state.value.copy(pendingMediaAction = ev)
             }
             is StreamEvent.Done -> {
                             finalSessionId = if (ev.sessionId > 0) ev.sessionId else current.currentSessionId
@@ -911,4 +915,9 @@ class ChatViewModel @Inject constructor(
     fun isPinned(ts: Double): Boolean = _state.value.pinnedMessages.any { it.ts == ts }
 
     fun clearError() { _state.value = _state.value.copy(error = null) }
+
+    fun dismissMediaAction() {
+        _state.value = _state.value.copy(pendingMediaAction = null)
+    }
+
 }
