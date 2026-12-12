@@ -916,6 +916,98 @@ class ChatViewModel @Inject constructor(
 
     fun clearError() { _state.value = _state.value.copy(error = null) }
 
+    fun confirmMedia() {
+        val action = _state.value.pendingMediaAction ?: return
+        if (_state.value.isSending) return
+
+        val current = _state.value
+        // نحذف أي رسالة مساعد فارغة سابقة (من الـ send مع MEDIA_CONFIRM_MODE)
+        val cleaned = if (current.messages.lastOrNull()?.let { it.role == "assistant" && it.content.isEmpty() } == true) {
+            current.messages.dropLast(1)
+        } else current.messages
+
+        val assistantTs = System.currentTimeMillis() / 1000.0 + 1
+        val emptyAssistant = Message(id = -2, role = "assistant", content = "", ts = assistantTs)
+
+        _state.value = current.copy(
+            messages = cleaned + emptyAssistant,
+            isSending = true,
+            statusLabel = action.label,
+            pendingMediaAction = null,
+            error = null,
+        )
+
+        viewModelScope.launch {
+            val sb = StringBuilder()
+            var finalSid = current.currentSessionId ?: -1
+
+            try {
+                chatRepo.confirmMedia(
+                    sid = if (finalSid > 0) finalSid else 0,
+                    type = action.type,
+                    prompt = action.prompt,
+                    style = action.style,
+                    targetUrl = action.targetUrl,
+                ).collect { ev ->
+                    when (ev) {
+                        is StreamEvent.Status -> {
+                            _state.value = _state.value.copy(
+                                statusLabel = ev.text,
+                                pendingMediaType = ev.mediaType.ifBlank { null },
+                            )
+                        }
+                        is StreamEvent.ImageUrl -> {
+                            sb.append("\n\n![صورة](" + ev.url + ")\n")
+                            _state.value = _state.value.copy(
+                                messages = _state.value.messages.map { m ->
+                                    if (m.id == -2 && m.ts == assistantTs) m.copy(content = sb.toString()) else m
+                                },
+                                statusLabel = "الصورة جاهزة",
+                            )
+                        }
+                        is StreamEvent.Delta -> {
+                            sb.append(ev.text)
+                            _state.value = _state.value.copy(
+                                messages = _state.value.messages.map { m ->
+                                    if (m.id == -2 && m.ts == assistantTs) m.copy(content = sb.toString()) else m
+                                }
+                            )
+                        }
+                        is StreamEvent.TopupRequired -> {
+                            _state.value = _state.value.copy(
+                                topupRequired = true,
+                                topupAction = ev.action,
+                            )
+                        }
+                        is StreamEvent.Done -> {
+                            if (ev.sessionId > 0) finalSid = ev.sessionId
+                        }
+                        is StreamEvent.Error -> {
+                            _state.value = _state.value.copy(
+                                messages = _state.value.messages.filterNot { it.id == -2 && it.ts == assistantTs },
+                                error = ev.message,
+                            )
+                        }
+                        else -> { }
+                    }
+                }
+                _state.value = _state.value.copy(
+                    isSending = false,
+                    statusLabel = "",
+                    pendingMediaType = null,
+                    currentSessionId = if (finalSid > 0) finalSid else _state.value.currentSessionId,
+                )
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(
+                    isSending = false,
+                    statusLabel = "",
+                    pendingMediaType = null,
+                    error = e.message ?: "خطأ",
+                )
+            }
+        }
+    }
+
     fun dismissMediaAction() {
         _state.value = _state.value.copy(pendingMediaAction = null)
     }

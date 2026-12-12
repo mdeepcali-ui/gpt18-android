@@ -113,6 +113,23 @@ class ChatRepository @Inject constructor(
         }
     }
 
+    fun confirmMedia(
+        sid: Int,
+        type: String,
+        prompt: String,
+        style: String,
+        targetUrl: String?,
+    ): Flow<StreamEvent> {
+        return kotlinx.coroutines.flow.flow {
+            val token = tokenStorage.getToken()
+            if (token.isNullOrBlank()) {
+                emit(StreamEvent.Error("غير مصرح"))
+                return@flow
+            }
+            emitAll(streamingClient.confirmMedia(token, sid, type, prompt, style, targetUrl))
+        }
+    }
+
     // ===== v5.4: Chat Detached Tasks =====
 
     /** يبدأ مهمة شات detached — يرجع taskId فوراً */
