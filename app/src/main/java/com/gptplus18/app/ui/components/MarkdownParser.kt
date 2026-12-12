@@ -186,16 +186,28 @@ internal fun parseMarkdownBlocks(raw: String): List<MdBlock> {
         val headingM = headingRegex.find(trimmed)
         val numberedM = numberedRegex.find(trimmed)
         when {
-            trimmed.startsWith("```") -> {
-                if (inCode) {
+            trimmed.contains("```") -> {
+                val _idx = trimmed.indexOf("```")
+                val _before = trimmed.substring(0, _idx)
+                val _after = trimmed.substring(_idx + 3)
+                val _langCand = _after.trim().split(Regex("\\s+")).firstOrNull() ?: ""
+                val _lang = if (_langCand.matches(Regex("^[a-zA-Z0-9+#._-]{1,15}$"))) _langCand else ""
+                val _contentAfter = if (_lang.isNotEmpty()) _after.trim().removePrefix(_lang).trimStart() else _after.trimStart()
+                if (!inCode) {
+                    if (_before.isNotBlank()) {
+                        paraBuf.append(_before).append("\n")
+                        flushPara()
+                    }
+                    codeLang = _lang
+                    inCode = true
+                    if (_contentAfter.isNotBlank()) codeBuf.appendLine(_contentAfter)
+                } else {
+                    if (_before.isNotBlank()) codeBuf.append(_before)
+                    if (_contentAfter.isNotBlank()) codeBuf.appendLine(_contentAfter)
                     blocks.add(MdBlock.CodeBlock(codeLang, codeBuf.toString().trimEnd()))
                     codeBuf.clear()
                     inCode = false
                     codeLang = ""
-                } else {
-                    flushPara()
-                    codeLang = trimmed.substring(3).trim()
-                    inCode = true
                 }
             }
             inCode -> codeBuf.appendLine(line)
