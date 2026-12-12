@@ -361,8 +361,6 @@ class ChatViewModel @Inject constructor(
                 lastUserMessage = finalText
                 lastUserImageUrl = null
                 chatRepo.streamChatTask(_detachData.taskId)
-                    .catch { e -> android.util.Log.e("MEDIA_DBG", "Flow catch", e) }
-                    .onCompletion { e -> android.util.Log.d("MEDIA_DBG", "Flow complete: $e") }
                     .collect { ev ->
                     android.util.Log.d("MEDIA_DBG", "EV: " + ev::class.simpleName)
                     when (ev) {
@@ -954,9 +952,7 @@ class ChatViewModel @Inject constructor(
                     prompt = action.prompt,
                     style = action.style,
                     targetUrl = action.targetUrl,
-                ).catch { e -> android.util.Log.e("MEDIA_DBG", "Flow catch", e) }
-                    .onCompletion { e -> android.util.Log.d("MEDIA_DBG", "Flow complete: $e") }
-                    .collect { ev ->
+                ).collect { ev ->
                     android.util.Log.d("MEDIA_DBG", "EV: " + ev::class.simpleName)
                     when (ev) {
                         is StreamEvent.Status -> {
