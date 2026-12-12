@@ -33,7 +33,7 @@ android {
         versionName = "5.7.0"
         vectorDrawables { useSupportLibrary = true }
 
-        buildConfigField("String", "BASE_URL", "\"http://144.225.8.248:8000/\"")
+        buildConfigField("String", "BASE_URL", "\"https://gptplus18.com/\"")
         buildConfigField("String", "API_VERSION", "\"1.0\"")
     }
 
