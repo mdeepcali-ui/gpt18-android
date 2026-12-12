@@ -84,6 +84,47 @@ class UploadRepository @Inject constructor(
         }
     }
 
+    suspend fun uploadFilesMulti(
+        files: List<Triple<Uri, String, String>>,
+        onProgress: ((Float) -> Unit)? = null,
+    ): Result<List<String>> {
+        val b = bearer() ?: return Result.Error("غير مصرح")
+        if (files.isEmpty()) return Result.Error("لا ملفات")
+        if (files.size > 10) return Result.Error("الحد الأقصى 10 ملفات")
+
+        return withContext(Dispatchers.IO) {
+            try {
+                val parts = mutableListOf<MultipartBody.Part>()
+                for ((uri, mime, name) in files) {
+                    val inputStream: InputStream = context.contentResolver.openInputStream(uri)
+                        ?: return@withContext Result.Error("تعذر فتح: " + name)
+                    val bytes = inputStream.readBytes()
+                    inputStream.close()
+                    if (bytes.size > 100 * 1024 * 1024) {
+                        return@withContext Result.Error("الملف >100MB: " + name)
+                    }
+                    val reqBody = bytes.toRequestBody(mime.toMediaTypeOrNull())
+                    parts.add(MultipartBody.Part.createFormData("files", name, reqBody))
+                }
+                onProgress?.invoke(0.1f)
+                val r = api.uploadTempMulti(b, parts)
+                if (!r.isSuccessful) {
+                    return@withContext Result.Error("فشل الرفع (" + r.code() + ")")
+                }
+                onProgress?.invoke(1f)
+                val body = r.body()
+                val ids = body?.files?.mapNotNull { it.fileId } ?: emptyList()
+                if (ids.isEmpty()) {
+                    val errs = body?.files?.mapNotNull { it.error }?.joinToString("; ") ?: "فشل غير معروف"
+                    return@withContext Result.Error(errs)
+                }
+                Result.Success(ids)
+            } catch (e: Exception) {
+                Result.Error(e.message ?: "خطأ رفع")
+            }
+        }
+    }
+
     suspend fun processUploaded(fileId: String, caption: String, sessionId: Int?): Result<ProcessUploadResponse> {
         val b = bearer() ?: return Result.Error("غير مصرح")
         return try {

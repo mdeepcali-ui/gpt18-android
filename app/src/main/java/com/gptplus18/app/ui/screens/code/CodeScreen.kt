@@ -133,20 +133,20 @@ fun CodeScreen(
     }
 
     val imagePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.GetContent(),
-    ) { uri: Uri? ->
-        uri?.let {
-            val mime = ctx.contentResolver.getType(it) ?: "image/jpeg"
-            vm.addAttachment(it, mime, "image_${System.currentTimeMillis()}.jpg", _sizeOf(it))
+        ActivityResultContracts.GetMultipleContents(),
+    ) { uris: List<Uri> ->
+        uris.forEach { uri ->
+            val mime = ctx.contentResolver.getType(uri) ?: "image/jpeg"
+            vm.addAttachment(uri, mime, "image_${System.currentTimeMillis()}_${uri.lastPathSegment?.takeLast(6) ?: "x"}.jpg", _sizeOf(uri))
         }
     }
 
     val filePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.GetContent(),
-    ) { uri: Uri? ->
-        uri?.let {
-            val mime = ctx.contentResolver.getType(it) ?: "application/octet-stream"
-            vm.addAttachment(it, mime, "file_${System.currentTimeMillis()}", _sizeOf(it))
+        ActivityResultContracts.GetMultipleContents(),
+    ) { uris: List<Uri> ->
+        uris.forEach { uri ->
+            val mime = ctx.contentResolver.getType(uri) ?: "application/octet-stream"
+            vm.addAttachment(uri, mime, "file_${System.currentTimeMillis()}_${uri.lastPathSegment?.takeLast(6) ?: "x"}", _sizeOf(uri))
         }
     }
 

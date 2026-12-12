@@ -130,6 +130,13 @@ interface ApiService {
         @Part file: MultipartBody.Part,
     ): Response<UploadTempResponse>
 
+    @Multipart
+    @POST("api/chat/upload-temp-multi")
+    suspend fun uploadTempMulti(
+        @Header("Authorization") bearer: String,
+        @Part files: List<MultipartBody.Part>,
+    ): Response<UploadTempMultiResponse>
+
     @POST("api/chat/process-uploaded")
     suspend fun processUploaded(
         @Header("Authorization") bearer: String,

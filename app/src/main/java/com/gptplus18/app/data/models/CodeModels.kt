@@ -32,8 +32,9 @@ enum class CodeModel(
 data class CodeRequest(
     @SerializedName("request") val request: String,
     @SerializedName("session_id") val sessionId: Int? = null,
-    @SerializedName("model") val model: String? = null,  // ← جديد
-    @SerializedName("use_team") val useTeam: Boolean = true,  // ← جديد
+    @SerializedName("model") val model: String? = null,
+    @SerializedName("use_team") val useTeam: Boolean = true,
+    @SerializedName("file_ids") val fileIds: List<String>? = null,
 )
 
 data class CodeJobStart(

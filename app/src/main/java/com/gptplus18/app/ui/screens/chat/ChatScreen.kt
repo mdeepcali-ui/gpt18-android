@@ -166,24 +166,24 @@ fun ChatScreen(
     }
 
     val imagePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.GetContent(),
-    ) { uri: Uri? ->
-        uri?.let {
-            val mime = ctx.contentResolver.getType(it) ?: "image/jpeg"
-            val name = "image_${System.currentTimeMillis()}.jpg"
-            val size = getFileSize(ctx, it)
-            vm.addAttachment(it, mime, name, size)
+        ActivityResultContracts.GetMultipleContents(),
+    ) { uris: List<Uri> ->
+        uris.forEach { uri ->
+            val mime = ctx.contentResolver.getType(uri) ?: "image/jpeg"
+            val name = "image_${System.currentTimeMillis()}_${uri.lastPathSegment?.takeLast(6) ?: "x"}.jpg"
+            val size = getFileSize(ctx, uri)
+            vm.addAttachment(uri, mime, name, size)
         }
     }
 
     val filePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.GetContent(),
-    ) { uri: Uri? ->
-        uri?.let {
-            val mime = ctx.contentResolver.getType(it) ?: "application/octet-stream"
-            val name = "file_${System.currentTimeMillis()}"
-            val size = getFileSize(ctx, it)
-            vm.addAttachment(it, mime, name, size)
+        ActivityResultContracts.GetMultipleContents(),
+    ) { uris: List<Uri> ->
+        uris.forEach { uri ->
+            val mime = ctx.contentResolver.getType(uri) ?: "application/octet-stream"
+            val name = "file_${System.currentTimeMillis()}_${uri.lastPathSegment?.takeLast(6) ?: "x"}"
+            val size = getFileSize(ctx, uri)
+            vm.addAttachment(uri, mime, name, size)
         }
     }
 
