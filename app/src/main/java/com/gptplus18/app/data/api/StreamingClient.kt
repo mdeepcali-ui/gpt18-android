@@ -519,6 +519,9 @@ class StreamingClient {
     }
 }
 sealed class StreamEvent {
+    data class ImagePending(val id: String, val w: Int, val h: Int, val label: String) : StreamEvent()
+    data class ImageReady(val id: String, val url: String, val w: Int, val h: Int) : StreamEvent()
+    data class ImageError(val id: String, val message: String) : StreamEvent()
     data class ThinkingDelta(val text: String) : StreamEvent()
     data class ToolCall(val name: String, val args: String) : StreamEvent()
     data class ToolResult(val name: String, val ok: Boolean, val preview: String) : StreamEvent()

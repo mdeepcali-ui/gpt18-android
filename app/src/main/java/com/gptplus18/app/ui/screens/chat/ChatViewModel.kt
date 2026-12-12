@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.gptplus18.app.ui.components.GeneratedImageState
 
 data class ChatUiState(
     val sessions: List<Session> = emptyList(),
@@ -33,6 +34,7 @@ data class ChatUiState(
     val messages: List<Message> = emptyList(),
     val currentSessionId: Int? = null,
     val isSending: Boolean = false,
+    val activeImage: GeneratedImageState? = null,
     val isUploading: Boolean = false,
     val error: String? = null,
     val userName: String = "",
@@ -371,7 +373,16 @@ class ChatViewModel @Inject constructor(
                                 pendingMediaType = ev.mediaType.ifBlank { null },
                             )
                         }
-                        is StreamEvent.ImageUrl -> {
+                        is StreamEvent.ImagePending -> {
+        _state.value = _state.value.copy(activeImage = GeneratedImageState.Pending(ev.label, ev.w.toFloat() / ev.h.coerceAtLeast(1)))
+    }
+    is StreamEvent.ImageReady -> {
+        _state.value = _state.value.copy(activeImage = GeneratedImageState.Ready(ev.url, if (ev.h > 0) ev.w.toFloat() / ev.h else 1f))
+    }
+    is StreamEvent.ImageError -> {
+        _state.value = _state.value.copy(activeImage = GeneratedImageState.Error(ev.message))
+    }
+    is StreamEvent.ImageUrl -> {
                             gotImage = true
                             val md = "\n\n![صورة](${ev.url})\n"
                             sb.append(md)
@@ -961,7 +972,16 @@ class ChatViewModel @Inject constructor(
                                 pendingMediaType = ev.mediaType.ifBlank { null },
                             )
                         }
-                        is StreamEvent.ImageUrl -> {
+                        is StreamEvent.ImagePending -> {
+        _state.value = _state.value.copy(activeImage = GeneratedImageState.Pending(ev.label, ev.w.toFloat() / ev.h.coerceAtLeast(1)))
+    }
+    is StreamEvent.ImageReady -> {
+        _state.value = _state.value.copy(activeImage = GeneratedImageState.Ready(ev.url, if (ev.h > 0) ev.w.toFloat() / ev.h else 1f))
+    }
+    is StreamEvent.ImageError -> {
+        _state.value = _state.value.copy(activeImage = GeneratedImageState.Error(ev.message))
+    }
+    is StreamEvent.ImageUrl -> {
                             sb.append("\n\n![صورة](" + ev.url + ")\n")
                             _state.value = _state.value.copy(
                                 messages = _state.value.messages.map { m ->

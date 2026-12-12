@@ -85,6 +85,7 @@ import com.gptplus18.app.ui.components.AppDrawerContent
 import com.gptplus18.app.ui.components.AttachMenuSheet
 import com.gptplus18.app.ui.components.ChatGptComposer
 import com.gptplus18.app.ui.components.MediaActionButton
+import com.gptplus18.app.ui.components.GeneratedImageCard
 import com.gptplus18.app.ui.components.DeepThinkSheet
 import com.gptplus18.app.ui.components.FullscreenImageViewer
 import com.gptplus18.app.ui.components.MarkdownText
@@ -438,6 +439,12 @@ fun ChatScreen(
 
 
                         // ⭐ media_action: زر التأكيد بالتدرج
+                        state.activeImage?.let { imgState ->
+                            GeneratedImageCard(
+                                state = imgState,
+                                modifier = androidx.compose.ui.Modifier.padding(bottom = 8.dp)
+                            )
+                        }
                         state.pendingMediaAction?.let { ma ->
                             com.gptplus18.app.ui.components.MediaActionButton(
                                 label = ma.label,

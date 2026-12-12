@@ -60,7 +60,19 @@ class MediaConfirmClient {
                             val mt = obj.optString("media_type", "")
                             if (st.isNotEmpty()) trySend(StreamEvent.Status(st, mt))
                         }
-                        obj.has("image_url") -> {
+                        obj.has("image_pending") -> {
+        val p = obj.getJSONObject("image_pending")
+        trySend(StreamEvent.ImagePending(p.optString("id"), p.optInt("width", 1024), p.optInt("height", 1024), p.optString("label")))
+    }
+    obj.has("image_ready") -> {
+        val r = obj.getJSONObject("image_ready")
+        trySend(StreamEvent.ImageReady(r.optString("id"), r.optString("url"), r.optInt("width", 0), r.optInt("height", 0)))
+    }
+    obj.has("image_error") -> {
+        val e = obj.getJSONObject("image_error")
+        trySend(StreamEvent.ImageError(e.optString("id"), e.optString("message")))
+    }
+    obj.has("image_url") -> {
                             val url = obj.optString("image_url", "")
                             val pr = obj.optString("image_prompt", "")
                             if (url.isNotEmpty()) trySend(StreamEvent.ImageUrl(url, pr))
