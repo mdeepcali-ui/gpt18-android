@@ -336,8 +336,7 @@ class StreamingClient {
                                     targetUrl = if (ma.has("target_url") && !ma.isNull("target_url")) ma.optString("target_url") else null,
                                     label = ma.optString("label", "🎨 إنشاء صورة"),
                                 ))
-                                doneEmitted = true
-                                close()
+                                
                             } catch (_: Exception) { }
                         }
                         obj.optBoolean("done", false) -> {
