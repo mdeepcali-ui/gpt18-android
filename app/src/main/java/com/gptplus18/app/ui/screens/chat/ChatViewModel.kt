@@ -361,7 +361,10 @@ class ChatViewModel @Inject constructor(
                 lastUserMessage = finalText
                 lastUserImageUrl = null
                 chatRepo.streamChatTask(_detachData.taskId)
+                    .catch { e -> android.util.Log.e("MEDIA_DBG", "Flow catch", e) }
+                    .onCompletion { e -> android.util.Log.d("MEDIA_DBG", "Flow complete: $e") }
                     .collect { ev ->
+                    android.util.Log.d("MEDIA_DBG", "EV: " + ev::class.simpleName)
                     when (ev) {
                         // ⭐ التفكير — يُجمع في السحابة (لا يظهر في الرسالة)
                         is StreamEvent.Status -> {
@@ -427,9 +430,12 @@ class ChatViewModel @Inject constructor(
                 }
             }
             is StreamEvent.MediaAction -> {
+                android.util.Log.d("MEDIA_DBG", "Before MediaAction: isSending=${_state.value.isSending}, pending=${_state.value.pendingMediaAction}")
                 _state.value = _state.value.copy(pendingMediaAction = ev)
+                android.util.Log.d("MEDIA_DBG", "After MediaAction: isSending=${_state.value.isSending}, pending=${_state.value.pendingMediaAction}")
             }
             is StreamEvent.Done -> {
+                android.util.Log.d("MEDIA_DBG", "Before Done: isSending=${_state.value.isSending}, pending=${_state.value.pendingMediaAction}")
                             finalSessionId = if (ev.sessionId > 0) ev.sessionId else current.currentSessionId
                             val newThinking = if (ev.thinking.isNotBlank()) {
                                 _state.value.thinkingByMessage + (thinkId to ThinkingData(
@@ -948,7 +954,10 @@ class ChatViewModel @Inject constructor(
                     prompt = action.prompt,
                     style = action.style,
                     targetUrl = action.targetUrl,
-                ).collect { ev ->
+                ).catch { e -> android.util.Log.e("MEDIA_DBG", "Flow catch", e) }
+                    .onCompletion { e -> android.util.Log.d("MEDIA_DBG", "Flow complete: $e") }
+                    .collect { ev ->
+                    android.util.Log.d("MEDIA_DBG", "EV: " + ev::class.simpleName)
                     when (ev) {
                         is StreamEvent.Status -> {
                             _state.value = _state.value.copy(
@@ -980,6 +989,7 @@ class ChatViewModel @Inject constructor(
                             )
                         }
                         is StreamEvent.Done -> {
+                android.util.Log.d("MEDIA_DBG", "Before Done: isSending=${_state.value.isSending}, pending=${_state.value.pendingMediaAction}")
                             if (ev.sessionId > 0) finalSid = ev.sessionId
                         }
                         is StreamEvent.Error -> {

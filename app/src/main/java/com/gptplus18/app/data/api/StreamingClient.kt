@@ -71,6 +71,7 @@ class StreamingClient {
                 type: String?,
                 data: String,
             ) {
+        android.util.Log.d("MEDIA_DBG", "RAW: " + data)
                 try {
                     val obj = JSONObject(data)
                     when {
@@ -150,7 +151,7 @@ class StreamingClient {
                                     targetUrl = if (ma.has("target_url") && !ma.isNull("target_url")) ma.optString("target_url") else null,
                                     label = ma.optString("label", "🎨 إنشاء صورة"),
                                 ))
-                            } catch (_: Exception) { }
+                            } catch (e: Exception) { android.util.Log.e("MEDIA_DBG", "media_action error", e) }
                         }
                         // ⭐ الرد الفعلي (يُضاف حرف بحرف)
                         obj.has("final_content") -> {
@@ -180,6 +181,7 @@ class StreamingClient {
                             }
                         }
                         obj.optBoolean("done", false) -> {
+                            android.util.Log.d("MEDIA_DBG", "DONE branch hit")
                             val sid = obj.optInt("session_id", -1)
                             val thinking = obj.optString("thinking", "")
                             val finalText = obj.optString("text", "")
@@ -301,6 +303,7 @@ class StreamingClient {
                 type: String?,
                 data: String,
             ) {
+        android.util.Log.d("MEDIA_DBG", "RAW: " + data)
                 try {
                     val obj = JSONObject(data)
                     when {
@@ -337,9 +340,10 @@ class StreamingClient {
                                     label = ma.optString("label", "🎨 إنشاء صورة"),
                                 ))
                                 
-                            } catch (_: Exception) { }
+                            } catch (e: Exception) { android.util.Log.e("MEDIA_DBG", "media_action error", e) }
                         }
                         obj.optBoolean("done", false) -> {
+                            android.util.Log.d("MEDIA_DBG", "DONE branch hit")
                             val sid = obj.optInt("session_id", -1)
                             doneEmitted = true
                             trySend(StreamEvent.Done(sessionId = sid, thinking = ""))
@@ -424,6 +428,7 @@ class StreamingClient {
                 type: String?,
                 data: String,
             ) {
+        android.util.Log.d("MEDIA_DBG", "RAW: " + data)
                 try {
                     val obj = JSONObject(data)
                     when {
@@ -469,6 +474,7 @@ class StreamingClient {
                             }
                         }
                         obj.optBoolean("done", false) -> {
+                            android.util.Log.d("MEDIA_DBG", "DONE branch hit")
                             val sid = obj.optInt("session_id", -1)
                             doneEmitted = true
                             trySend(StreamEvent.Done(sessionId = sid, thinking = ""))

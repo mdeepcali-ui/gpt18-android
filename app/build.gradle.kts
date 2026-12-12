@@ -29,7 +29,7 @@ android {
         // كل دقيقة → +1 | النطاق: ~59M حالياً، ينمو تدريجياً
         // مضمون: > 30,000,070 (النسخة الحالية)
         val _epochMinutes: Long = System.currentTimeMillis() / 60_000L
-        versionCode = 30000079
+        versionCode = 30000080
         versionName = "5.7.0"
         vectorDrawables { useSupportLibrary = true }
 
