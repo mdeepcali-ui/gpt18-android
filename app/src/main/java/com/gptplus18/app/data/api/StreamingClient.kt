@@ -326,6 +326,20 @@ class StreamingClient {
                             val title = obj.optString("title", "")
                             if (url.isNotEmpty()) trySend(StreamEvent.AudioUrl(url, title))
                         }
+                        obj.has("media_action") -> {
+                            try {
+                                val ma = obj.getJSONObject("media_action")
+                                trySend(StreamEvent.MediaAction(
+                                    type = ma.optString("type", "image_create"),
+                                    prompt = ma.optString("prompt", ""),
+                                    style = ma.optString("style", "realistic"),
+                                    targetUrl = if (ma.has("target_url") && !ma.isNull("target_url")) ma.optString("target_url") else null,
+                                    label = ma.optString("label", "🎨 إنشاء صورة"),
+                                ))
+                                doneEmitted = true
+                                close()
+                            } catch (_: Exception) { }
+                        }
                         obj.optBoolean("done", false) -> {
                             val sid = obj.optInt("session_id", -1)
                             doneEmitted = true
