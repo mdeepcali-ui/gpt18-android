@@ -499,9 +499,6 @@ class StreamingClient {
         }
     }
 }
-
-    fun confirmMedia(
-        token: String,
         sid: Int,
         type: String,
         prompt: String,

@@ -3,6 +3,7 @@ package com.gptplus18.app.data.repository
 import com.gptplus18.app.data.api.ApiService
 import com.gptplus18.app.data.api.StreamEvent
 import com.gptplus18.app.data.api.StreamingClient
+import com.gptplus18.app.data.api.MediaConfirmClient
 import com.gptplus18.app.data.local.TokenStorage
 import com.gptplus18.app.data.models.*
 import com.gptplus18.app.util.Result
@@ -17,6 +18,7 @@ class ChatRepository @Inject constructor(
     private val tokenStorage: TokenStorage,
 ) {
     private val streamingClient = StreamingClient()
+    private val mediaConfirmClient = com.gptplus18.app.data.api.MediaConfirmClient()
 
     private suspend fun bearer(): String? {
         val t = tokenStorage.getToken() ?: return null
@@ -126,7 +128,7 @@ class ChatRepository @Inject constructor(
                 emit(StreamEvent.Error("غير مصرح"))
                 return@flow
             }
-            emitAll(streamingClient.confirmMedia(token, sid, type, prompt, style, targetUrl))
+            emitAll(mediaConfirmClient.confirmMedia(token, sid, type, prompt, style, targetUrl))
         }
     }
 
