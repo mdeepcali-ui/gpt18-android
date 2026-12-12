@@ -143,20 +143,14 @@ class StreamingClient {
                         obj.has("media_action") -> {
                             try {
                                 val ma = obj.getJSONObject("media_action")
-                                val mType = ma.optString("type", "image_create")
-                                val mLabel = when(mType) {
-                                    "image_create" -> "🎨 إنشاء صورة"
-                                    "image_edit" -> "✏️ تعديل الصورة"
-                                    "song_create" -> "🎵 إنشاء أغنية"
-                                    "song_edit" -> "🎛️ تعديل الأغنية"
-                                    else -> "🎨 إنشاء صورة"
-                                }
                                 trySend(StreamEvent.MediaAction(
-                                    type = mType, prompt = ma.optString("prompt", ""), style = ma.optString("style", "realistic"),
-                                    targetUrl = if (ma.has("target_url") && !ma.isNull("target_url")) ma.optString("target_url") else null, label = mLabel,
+                                    type = ma.optString("type", "image_create"),
+                                    prompt = ma.optString("prompt", ""),
+                                    style = ma.optString("style", "realistic"),
+                                    targetUrl = if (ma.has("target_url") && !ma.isNull("target_url")) ma.optString("target_url") else null,
+                                    label = ma.optString("label", "🎨 إنشاء صورة"),
                                 ))
-                            } catch (e: Exception) { trySend(StreamEvent.Error("media_action error: ${e.message}")) }
-                        }
+                            } catch (_: Exception) { }
                         }
                         // ⭐ الرد الفعلي (يُضاف حرف بحرف)
                         obj.has("final_content") -> {
@@ -335,20 +329,15 @@ class StreamingClient {
                         obj.has("media_action") -> {
                             try {
                                 val ma = obj.getJSONObject("media_action")
-                                val mType = ma.optString("type", "image_create")
-                                val mLabel = when(mType) {
-                                    "image_create" -> "🎨 إنشاء صورة"
-                                    "image_edit" -> "✏️ تعديل الصورة"
-                                    "song_create" -> "🎵 إنشاء أغنية"
-                                    "song_edit" -> "🎛️ تعديل الأغنية"
-                                    else -> "🎨 إنشاء صورة"
-                                }
                                 trySend(StreamEvent.MediaAction(
-                                    type = mType, prompt = ma.optString("prompt", ""), style = ma.optString("style", "realistic"),
-                                    targetUrl = if (ma.has("target_url") && !ma.isNull("target_url")) ma.optString("target_url") else null, label = mLabel,
+                                    type = ma.optString("type", "image_create"),
+                                    prompt = ma.optString("prompt", ""),
+                                    style = ma.optString("style", "realistic"),
+                                    targetUrl = if (ma.has("target_url") && !ma.isNull("target_url")) ma.optString("target_url") else null,
+                                    label = ma.optString("label", "🎨 إنشاء صورة"),
                                 ))
-                            } catch (e: Exception) { trySend(StreamEvent.Error("media_action error: ${e.message}")) }
-                        }
+                                
+                            } catch (_: Exception) { }
                         }
                         obj.optBoolean("done", false) -> {
                             val sid = obj.optInt("session_id", -1)
