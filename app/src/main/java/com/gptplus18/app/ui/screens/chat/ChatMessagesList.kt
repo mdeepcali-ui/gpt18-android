@@ -128,9 +128,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.ChatMessagesList(
             }
         }
     
-                }
-            }
-        }
+        
         }
 
     ScrollToBottomFab(
