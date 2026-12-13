@@ -1,5 +1,7 @@
 package com.gptplus18.app.ui.screens.chat
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
