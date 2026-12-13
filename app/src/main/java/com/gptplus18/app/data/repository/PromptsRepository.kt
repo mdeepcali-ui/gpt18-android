@@ -12,7 +12,7 @@ class PromptsRepository @Inject constructor(
     private val api: ApiService,
     private val tokenStorage: TokenStorage,
 ) {
-    private fun bearer(): String? {
+    private suspend fun bearer(): String? {
         val t = tokenStorage.getToken() ?: return null
         return "Bearer $t"
     }
