@@ -28,6 +28,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import com.gptplus18.app.ui.components.GeneratedImageCard
+import com.gptplus18.app.ui.components.GeneratedImageState
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -181,6 +183,12 @@ fun MessageBubble(
 ) {
     val isUser = msg.role == "user"
     val imageUrl = MessageHelpers.extractImageUrl(msg.content)
+    val imgState = when(msg.imageStatus) {
+        "PENDING" -> GeneratedImageState.Pending("عم أرسم الصورة...", msg.imageAspect)
+        "READY" -> GeneratedImageState.Ready(msg.imageUrl ?: "", msg.imageAspect)
+        "ERROR" -> GeneratedImageState.Error("تعذر إنشاء الصورة", msg.imageAspect)
+        else -> null
+    }
     val audioUrl = MessageHelpers.extractAudioUrl(msg.content)
     val videoUrl = MessageHelpers.extractVideoUrl(msg.content)
     val cleanText = MessageHelpers.stripMediaMarkers(msg.content)
@@ -204,6 +212,10 @@ fun MessageBubble(
         }
     }
 
+    if (imgState != null) {
+            GeneratedImageCard(state = imgState)
+            androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(8.dp))
+        }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,

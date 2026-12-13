@@ -34,7 +34,6 @@ data class ChatUiState(
     val messages: List<Message> = emptyList(),
     val currentSessionId: Int? = null,
     val isSending: Boolean = false,
-    val activeImage: GeneratedImageState? = null,
     val isUploading: Boolean = false,
     val error: String? = null,
     val userName: String = "",
@@ -374,13 +373,17 @@ class ChatViewModel @Inject constructor(
                             )
                         }
                         is StreamEvent.ImagePending -> {
-        _state.value = _state.value.copy(activeImage = GeneratedImageState.Pending(ev.label, ev.w.toFloat() / ev.h.coerceAtLeast(1)))
+        _state.value = _state.value.copy(messages = _state.value.messages.map { m ->
+            if (m.id == -2 && m.ts == assistantTs) m.copy(imageStatus = "PENDING", imageAspect = ev.w.toFloat() / ev.h.coerceAtLeast(1)) else m
+        })
     }
     is StreamEvent.ImageReady -> {
         _state.value = _state.value.copy(activeImage = GeneratedImageState.Ready(ev.url, if (ev.h > 0) ev.w.toFloat() / ev.h else 1f))
     }
     is StreamEvent.ImageError -> {
-        _state.value = _state.value.copy(activeImage = GeneratedImageState.Error(ev.message))
+        _state.value = _state.value.copy(messages = _state.value.messages.map { m ->
+            if (m.id == -2 && m.ts == assistantTs) m.copy(imageStatus = "ERROR") else m
+        })
     }
     is StreamEvent.ImageUrl -> {
                             gotImage = true
@@ -973,13 +976,17 @@ class ChatViewModel @Inject constructor(
                             )
                         }
                         is StreamEvent.ImagePending -> {
-        _state.value = _state.value.copy(activeImage = GeneratedImageState.Pending(ev.label, ev.w.toFloat() / ev.h.coerceAtLeast(1)))
+        _state.value = _state.value.copy(messages = _state.value.messages.map { m ->
+            if (m.id == -2 && m.ts == assistantTs) m.copy(imageStatus = "PENDING", imageAspect = ev.w.toFloat() / ev.h.coerceAtLeast(1)) else m
+        })
     }
     is StreamEvent.ImageReady -> {
         _state.value = _state.value.copy(activeImage = GeneratedImageState.Ready(ev.url, if (ev.h > 0) ev.w.toFloat() / ev.h else 1f))
     }
     is StreamEvent.ImageError -> {
-        _state.value = _state.value.copy(activeImage = GeneratedImageState.Error(ev.message))
+        _state.value = _state.value.copy(messages = _state.value.messages.map { m ->
+            if (m.id == -2 && m.ts == assistantTs) m.copy(imageStatus = "ERROR") else m
+        })
     }
     is StreamEvent.ImageUrl -> {
                             sb.append("\n\n![صورة](" + ev.url + ")\n")
@@ -1006,12 +1013,6 @@ class ChatViewModel @Inject constructor(
                         }
                         is StreamEvent.Done -> {
                                 if (ev.sessionId > 0) finalSid = ev.sessionId
-                                _state.value = _state.value.copy(
-                                    messages = _state.value.messages.map { m ->
-                                        if (m.id == -2 && m.ts == assistantTs) m.copy(id = if (ev.sessionId > 0) ev.sessionId else 1) else m
-                                    },
-                                    activeImage = null
-                                )
                             }
                         is StreamEvent.Error -> {
                             _state.value = _state.value.copy(

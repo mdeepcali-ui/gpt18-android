@@ -67,7 +67,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.ChatMessagesList(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = bottomPad),
     ) {
-        val visibleMessages = state.messages.filter { it.role != "thinking" && it.id != -2 }
+        val visibleMessages = state.messages.filter { it.role != "thinking" && (it.id != -2 || it.content.isNotBlank() || it.imageStatus != "NONE") }
 
         if (visibleMessages.isEmpty() && !state.isSending && !state.isUploading) {
             item { EmptyLogoState() }

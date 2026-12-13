@@ -27,6 +27,9 @@ data class Message(
     val localImageUri: String? = null,          // للتوافق الخلفي
     val localImageUris: List<String>? = null,   // ⭐ متعدد — كل الصور المرفقة
     val isAnalyzing: Boolean = false,
+    val imageStatus: String = "NONE", // NONE, PENDING, READY, ERROR
+    val imageUrl: String? = null,
+    val imageAspect: Float = 1f,
     val localAttachments: List<LocalAttachment>? = null,
     val audioUrl: String? = null,  // ⭐ v9.1: كل المرفقات (صور + ملفات)
 )
