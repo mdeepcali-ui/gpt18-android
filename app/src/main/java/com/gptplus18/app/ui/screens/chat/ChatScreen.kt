@@ -1,4 +1,5 @@
 package com.gptplus18.app.ui.screens.chat
+import com.gptplus18.app.BuildConfig
 import androidx.compose.animation.core.animateFloat
 
 import androidx.compose.material3.CircularProgressIndicator
@@ -449,6 +450,7 @@ fun ChatScreen(
 
                         
                         
+                        if (BuildConfig.DEBUG) { androidx.compose.material3.TextButton(onClick = { vm.addDebugImageMessage() }) { androidx.compose.material3.Text("TEST IMG", color = androidx.compose.ui.graphics.Color.Red) } }
                         ChatComposer(
                             value = ui.input,
                             onValueChange = { ui.input = it },

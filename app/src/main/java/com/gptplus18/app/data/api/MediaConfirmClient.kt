@@ -52,6 +52,7 @@ class MediaConfirmClient {
         var doneEmitted = false
         val listener = object : EventSourceListener() {
             override fun onEvent(eventSource: EventSource, id: String?, type: String?, data: String) {
+                if (BuildConfig.DEBUG) { android.util.Log.d("IMG_DBG", "RAW len=${data.length}") }
                 try {
                     val obj = JSONObject(data)
                     when {
@@ -101,7 +102,7 @@ class MediaConfirmClient {
                             }
                         }
                     }
-                } catch (_: Exception) { }
+                } catch (e: Exception) { if (BuildConfig.DEBUG) { android.util.Log.e("IMG_DBG", "SSE Error: ${e.message}") } }
             }
 
             override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {

@@ -30,6 +30,8 @@ data class Message(
     val imageStatus: String = "NONE", // NONE, PENDING, READY, ERROR
     val imageUrl: String? = null,
     val imageAspect: Float = 1f,
+    val imageStartedAt: Long = 0L,
+    val localKey: String? = null,
     val localAttachments: List<LocalAttachment>? = null,
     val audioUrl: String? = null,  // ⭐ v9.1: كل المرفقات (صور + ملفات)
 )

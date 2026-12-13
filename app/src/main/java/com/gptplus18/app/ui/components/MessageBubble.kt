@@ -8,6 +8,7 @@ package com.gptplus18.app.ui.components
  */
 
 
+import com.gptplus18.app.BuildConfig
 import kotlinx.coroutines.delay
 import androidx.compose.material3.Slider
 import androidx.compose.material.icons.filled.Share
@@ -184,7 +185,7 @@ fun MessageBubble(
     val isUser = msg.role == "user"
     val imageUrl = MessageHelpers.extractImageUrl(msg.content)
     val imgState = when(msg.imageStatus) {
-        "PENDING" -> GeneratedImageState.Pending("عم أرسم الصورة...", msg.imageAspect)
+        "PENDING" -> GeneratedImageState.Pending("عم أرسم الصورة...", msg.imageAspect, msg.imageStartedAt)
         "READY" -> GeneratedImageState.Ready(msg.imageUrl ?: "", msg.imageAspect)
         "ERROR" -> GeneratedImageState.Error("تعذر إنشاء الصورة", msg.imageAspect)
         else -> null
@@ -330,6 +331,8 @@ fun MessageBubble(
                                 model = ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current).data(imageUrl).crossfade(true).build(),
                                 contentDescription = stringResource(R.string.t_135),
                                 contentScale = ContentScale.Fit,
+                                onSuccess = { if (BuildConfig.DEBUG) android.util.Log.d("IMG_DBG", "Coil Success: $imageUrl") },
+                                onError = { if (BuildConfig.DEBUG) android.util.Log.e("IMG_DBG", "Coil Error: $imageUrl", it.result.throwable) },
                                 loading = { androidx.compose.material3.CircularProgressIndicator(modifier = Modifier.padding(16.dp)) },
                                 error = { androidx.compose.material3.Text("خطأ في تحميل الصورة: $imageUrl", color = androidx.compose.ui.graphics.Color.Red, fontSize = androidx.compose.ui.unit.TextUnit(10f, androidx.compose.ui.unit.TextUnitType.Sp)) },
                                 modifier = Modifier
@@ -421,6 +424,8 @@ fun MessageBubble(
                                 model = ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current).data(imageUrl).crossfade(true).build(),
                                 contentDescription = stringResource(R.string.t_135),
                                 contentScale = ContentScale.Fit,
+                                onSuccess = { if (BuildConfig.DEBUG) android.util.Log.d("IMG_DBG", "Coil Success: $imageUrl") },
+                                onError = { if (BuildConfig.DEBUG) android.util.Log.e("IMG_DBG", "Coil Error: $imageUrl", it.result.throwable) },
                                 loading = { androidx.compose.material3.CircularProgressIndicator(modifier = Modifier.padding(16.dp)) },
                                 error = { androidx.compose.material3.Text("خطأ في تحميل الصورة: $imageUrl", color = androidx.compose.ui.graphics.Color.Red, fontSize = androidx.compose.ui.unit.TextUnit(10f, androidx.compose.ui.unit.TextUnitType.Sp)) },
                                 modifier = Modifier

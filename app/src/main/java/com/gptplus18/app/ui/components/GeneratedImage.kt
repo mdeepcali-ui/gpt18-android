@@ -78,7 +78,7 @@ import java.net.URL
 
 sealed interface GeneratedImageState {
     val aspect: Float
-    data class Pending(val label: String = "عم أرسم الصورة...", override val aspect: Float = 1f) : GeneratedImageState
+    data class Pending(val label: String = "عم أرسم الصورة...", override val aspect: Float = 1f, val startedAt: Long = 0L) : GeneratedImageState
     data class Ready(val url: String, override val aspect: Float = 1f) : GeneratedImageState
     data class Error(val message: String = "ما قدرت أرسم الصورة", override val aspect: Float = 1f) : GeneratedImageState
 }
@@ -103,13 +103,13 @@ fun GeneratedImageCard(
         Box(Modifier.fillMaxWidth().aspectRatio(state.aspect.coerceIn(0.5f, 2f)).clip(shape)) {
             Crossfade(targetState = state, animationSpec = tween(300), label = "genImage") { s ->
                 when (s) {
-                    is GeneratedImageState.Pending -> PendingBox(s.label)
+                    is GeneratedImageState.Pending -> ImageLoadingBox(s.startedAt)
                     is GeneratedImageState.Error -> ErrorBox(s.message, onRetry)
                     is GeneratedImageState.Ready -> SubcomposeAsyncImage(
                         model = ImageRequest.Builder(context).data(s.url).crossfade(300).build(),
                         contentDescription = "صورة مولّدة",
                         contentScale = ContentScale.Crop,
-                        loading = { ShimmerBox(Modifier.fillMaxSize()) },
+                        loading = { val t = remember { System.currentTimeMillis() }; ImageLoadingBox(t) },
                         error = { ErrorBox("تعذّر تحميل الصورة", onRetry) },
                         modifier = Modifier.fillMaxSize().pointerInput(s.url) { detectTapGestures(onTap = { showViewer = true }) },
                     )
@@ -155,13 +155,13 @@ private fun ActionIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, de
 }
 
 @Composable
-private fun PendingBox(label: String) {
+private fun ImageLoadingBox(startedAt: Long) {
     var progress by remember { mutableStateOf(0) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(startedAt) {
         while (progress < 99) {
             kotlinx.coroutines.delay(200)
-            progress += (1..3).random()
-            if (progress > 99) progress = 99
+            val elapsed = System.currentTimeMillis() - startedAt
+            progress = (elapsed / 150).toInt().coerceIn(1, 99)
         }
     }
 
@@ -231,7 +231,7 @@ fun ImageViewerDialog(url: String, onDismiss: () -> Unit, onSave: () -> Unit, on
                 model = ImageRequest.Builder(context).data(url).crossfade(200).build(),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                loading = { ShimmerBox(Modifier.fillMaxSize()) },
+                loading = { val t = remember { System.currentTimeMillis() }; ImageLoadingBox(t) },
                 modifier = Modifier.fillMaxSize()
                     .pointerInput(Unit) { detectTapGestures(onDoubleTap = { if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f }) }
                     .pointerInput(Unit) { detectTransformGestures { _, pan, zoom, _ -> scale = (scale * zoom).coerceIn(1f, 5f); offset = if (scale <= 1f) Offset.Zero else offset + pan } }

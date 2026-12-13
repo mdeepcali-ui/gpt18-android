@@ -1,5 +1,6 @@
 package com.gptplus18.app.ui.screens.chat
 
+import com.gptplus18.app.BuildConfig
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,6 +22,7 @@ import com.gptplus18.app.util.Result
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
@@ -79,6 +81,12 @@ class ChatViewModel @Inject constructor(
     private val analytics: AnalyticsHelper,
     private val adminRepo: AdminRepository,
 ) : ViewModel() {
+
+    fun addDebugImageMessage() {
+        val msg = Message(id = 9999, role = "assistant", content = "Debug image text", ts = System.currentTimeMillis()/1000.0, localKey = java.util.UUID.randomUUID().toString(), imageStatus = "READY", imageUrl = "https://picsum.photos/400/400", imageAspect = 1f)
+        _state.value = _state.value.copy(messages = _state.value.messages + msg)
+    }
+
 
     private val _state = MutableStateFlow(ChatUiState())
 
@@ -321,7 +329,7 @@ class ChatViewModel @Inject constructor(
             role = "assistant",
             content = "",
             ts = assistantTs,
-        )
+        localKey = java.util.UUID.randomUUID().toString())
 
         _state.value = current.copy(
             messages = current.messages + tempMsg + emptyAssistant,
@@ -373,16 +381,24 @@ class ChatViewModel @Inject constructor(
                             )
                         }
                         is StreamEvent.ImagePending -> {
-        _state.value = _state.value.copy(messages = _state.value.messages.map { m ->
-            if (m.id == -2 && m.ts == assistantTs) m.copy(imageStatus = "PENDING", imageAspect = ev.w.toFloat() / ev.h.coerceAtLeast(1)) else m
-        })
+        if (BuildConfig.DEBUG) android.util.Log.d("IMG_DBG", "VM Event: ImagePending")
+        _state.update { it.copy(messages = it.messages.map { m ->
+            if (m.localKey != null && m.localKey == emptyAssistant.localKey) m.copy(imageStatus = "PENDING", imageAspect = ev.w.toFloat() / ev.h.coerceAtLeast(1), imageStartedAt = System.currentTimeMillis()) else m
+        })}
     }
     is StreamEvent.ImageReady -> {
+        if (BuildConfig.DEBUG) android.util.Log.d("IMG_DBG", "VM Event: ImageReady, url=${ev.url}")
+        _state.update { s ->
+            s.copy(messages = s.messages.map { m ->
+                if (m.localKey != null && m.localKey == emptyAssistant.localKey) m.copy(imageStatus = "READY", imageUrl = ev.url, imageAspect = if (ev.h > 0) ev.w.toFloat() / ev.h else 1f) else m
+            })
+        }
             }
     is StreamEvent.ImageError -> {
-        _state.value = _state.value.copy(messages = _state.value.messages.map { m ->
-            if (m.id == -2 && m.ts == assistantTs) m.copy(imageStatus = "ERROR") else m
-        })
+        if (BuildConfig.DEBUG) android.util.Log.e("IMG_DBG", "VM Event: ImageError")
+        _state.update { it.copy(messages = it.messages.map { m ->
+            if (m.localKey != null && m.localKey == emptyAssistant.localKey) m.copy(imageStatus = "ERROR") else m
+        })}
     }
     is StreamEvent.ImageUrl -> {
                             gotImage = true
@@ -944,7 +960,7 @@ class ChatViewModel @Inject constructor(
         } else current.messages
 
         val assistantTs = System.currentTimeMillis() / 1000.0 + 1
-        val emptyAssistant = Message(id = -2, role = "assistant", content = "", ts = assistantTs)
+        val emptyAssistant = Message(id = -2, role = "assistant", content = "", ts = assistantTs, localKey = java.util.UUID.randomUUID().toString())
 
         _state.value = current.copy(
             messages = cleaned + emptyAssistant,
@@ -975,22 +991,30 @@ class ChatViewModel @Inject constructor(
                             )
                         }
                         is StreamEvent.ImagePending -> {
-        _state.value = _state.value.copy(messages = _state.value.messages.map { m ->
-            if (m.id == -2 && m.ts == assistantTs) m.copy(imageStatus = "PENDING", imageAspect = ev.w.toFloat() / ev.h.coerceAtLeast(1)) else m
-        })
+        if (BuildConfig.DEBUG) android.util.Log.d("IMG_DBG", "VM Event: ImagePending")
+        _state.update { it.copy(messages = it.messages.map { m ->
+            if (m.localKey != null && m.localKey == emptyAssistant.localKey) m.copy(imageStatus = "PENDING", imageAspect = ev.w.toFloat() / ev.h.coerceAtLeast(1), imageStartedAt = System.currentTimeMillis()) else m
+        })}
     }
     is StreamEvent.ImageReady -> {
+        if (BuildConfig.DEBUG) android.util.Log.d("IMG_DBG", "VM Event: ImageReady, url=${ev.url}")
+        _state.update { s ->
+            s.copy(messages = s.messages.map { m ->
+                if (m.localKey != null && m.localKey == emptyAssistant.localKey) m.copy(imageStatus = "READY", imageUrl = ev.url, imageAspect = if (ev.h > 0) ev.w.toFloat() / ev.h else 1f) else m
+            })
+        }
             }
     is StreamEvent.ImageError -> {
-        _state.value = _state.value.copy(messages = _state.value.messages.map { m ->
-            if (m.id == -2 && m.ts == assistantTs) m.copy(imageStatus = "ERROR") else m
-        })
+        if (BuildConfig.DEBUG) android.util.Log.e("IMG_DBG", "VM Event: ImageError")
+        _state.update { it.copy(messages = it.messages.map { m ->
+            if (m.localKey != null && m.localKey == emptyAssistant.localKey) m.copy(imageStatus = "ERROR") else m
+        })}
     }
     is StreamEvent.ImageUrl -> {
                             sb.append("\n\n![صورة](" + ev.url + ")\n")
                             _state.value = _state.value.copy(
                                 messages = _state.value.messages.map { m ->
-                                    if (m.id == -2 && m.ts == assistantTs) m.copy(content = sb.toString()) else m
+                                    if (m.localKey != null && m.localKey == emptyAssistant.localKey) m.copy(content = sb.toString()) else m
                                 },
                                 statusLabel = "الصورة جاهزة",
                             )
@@ -999,7 +1023,7 @@ class ChatViewModel @Inject constructor(
                             sb.append(ev.text)
                             _state.value = _state.value.copy(
                                 messages = _state.value.messages.map { m ->
-                                    if (m.id == -2 && m.ts == assistantTs) m.copy(content = sb.toString()) else m
+                                    if (m.localKey != null && m.localKey == emptyAssistant.localKey) m.copy(content = sb.toString()) else m
                                 }
                             )
                         }
@@ -1011,6 +1035,11 @@ class ChatViewModel @Inject constructor(
                         }
                         is StreamEvent.Done -> {
                                 if (ev.sessionId > 0) finalSid = ev.sessionId
+                                _state.value = _state.value.copy(
+                                    isSending = false,
+                                    pendingMediaType = null,
+                                    statusLabel = ""
+                                )
                             }
                         is StreamEvent.Error -> {
                             _state.value = _state.value.copy(

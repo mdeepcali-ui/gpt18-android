@@ -73,7 +73,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.ChatMessagesList(
             item { EmptyLogoState() }
         }
 
-        itemsIndexed(visibleMessages, key = { _, it -> it.ts.toString() }) { index, msg ->
+        itemsIndexed(visibleMessages, key = { _, m -> m.localKey ?: "s${m.id}_${m.ts}" }) { index, msg ->
             key(selectionEpoch) {
                 val _isTemp = (msg.id == -2)
                 // ⭐ v19.0: Staggered entry — تأخير متزايد حتى 250ms
