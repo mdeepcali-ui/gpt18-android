@@ -77,6 +77,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
 import com.gptplus18.app.R
 import com.gptplus18.app.data.models.Message
 import com.gptplus18.app.ui.components.MarkdownText
@@ -312,10 +314,12 @@ fun MessageBubble(
                         }
                         // ⭐ صورة من السيرفر
                         if (imageUrl != null) {
-                            AsyncImage(
-                                model = imageUrl,
+                            SubcomposeAsyncImage(
+                                model = ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current).data(imageUrl).crossfade(true).build(),
                                 contentDescription = stringResource(R.string.t_135),
                                 contentScale = ContentScale.Fit,
+                                loading = { androidx.compose.material3.CircularProgressIndicator(modifier = Modifier.padding(16.dp)) },
+                                error = { androidx.compose.material3.Text("خطأ في تحميل الصورة: $imageUrl", color = androidx.compose.ui.graphics.Color.Red, fontSize = androidx.compose.ui.unit.TextUnit(10f, androidx.compose.ui.unit.TextUnitType.Sp)) },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(max = 300.dp)
@@ -401,19 +405,21 @@ fun MessageBubble(
                         }
                     }
                     if (imageUrl != null) {
-                        AsyncImage(
-                            model = imageUrl,
-                            contentDescription = stringResource(R.string.t_135),
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(max = 320.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .combinedClickable(
-                                    onClick = { onImageClick(imageUrl) },
-                                    onLongClick = onLongPress,
-                                ),
-                        )
+                        SubcomposeAsyncImage(
+                                model = ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current).data(imageUrl).crossfade(true).build(),
+                                contentDescription = stringResource(R.string.t_135),
+                                contentScale = ContentScale.Fit,
+                                loading = { androidx.compose.material3.CircularProgressIndicator(modifier = Modifier.padding(16.dp)) },
+                                error = { androidx.compose.material3.Text("خطأ في تحميل الصورة: $imageUrl", color = androidx.compose.ui.graphics.Color.Red, fontSize = androidx.compose.ui.unit.TextUnit(10f, androidx.compose.ui.unit.TextUnitType.Sp)) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 320.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .combinedClickable(
+                                        onClick = { onImageClick(imageUrl) },
+                                        onLongClick = onLongPress,
+                                    ),
+                            )
                                                 // ⭐ فقاعات إجراءات الصورة (تحويل / تعديل / حفظ / مشاركة)
                         val _imgCtx = LocalContext.current
                         val _imgScope = rememberCoroutineScope()
