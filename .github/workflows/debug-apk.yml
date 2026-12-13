@@ -1,27 +1,36 @@
-name: Debug APK
+name: Test APK (Release-Signed)
+
 on:
   workflow_dispatch:
   push:
     branches: [debug-build]
+
 permissions:
   contents: read
+
 concurrency:
   group: debug-apk-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
+    env:
+      HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
     steps:
     - uses: actions/checkout@v4
+
     - uses: actions/setup-java@v4
       with:
         distribution: 'temurin'
         java-version: '17'
+
     - name: Setup Android SDK env
       run: |
         echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
         echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+
     - name: Cache Gradle
       uses: actions/cache@v4
       with:
@@ -31,16 +40,35 @@ jobs:
         key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
         restore-keys: gradle-${{ runner.os }}-
 
+    - name: Decode Keystore
+      if: env.HAS_KEYSTORE == 'true'
+      run: |
+        echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > keystore.jks
+
+    - name: Create key.properties
+      if: env.HAS_KEYSTORE == 'true'
+      run: |
+        cat > key.properties << KEYEOF
+        storeFile=$GITHUB_WORKSPACE/keystore.jks
+        storePassword=${{ secrets.KEYSTORE_PASSWORD }}
+        keyAlias=${{ secrets.KEY_ALIAS }}
+        keyPassword=${{ secrets.KEY_PASSWORD }}
+        KEYEOF
+
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
-    - name: Build Debug APK
+
+    - name: Build Release APK (same package + signature as production)
+      run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+    - name: Show APK location
       run: |
-        ./gradlew assembleDebug --no-daemon --stacktrace || \
-        (echo "Retry after 15s..." && sleep 15 && ./gradlew assembleDebug --no-daemon --stacktrace)
-    - name: Upload Debug APK
+        find app/build/outputs/apk -name "*.apk" -exec ls -lh {} \;
+
+    - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
-        name: app-debug-apk
-        path: app/build/outputs/apk/debug/*.apk
+        name: app-release-signed-apk
+        path: app/build/outputs/apk/release/*.apk
         retention-days: 3
         if-no-files-found: error
