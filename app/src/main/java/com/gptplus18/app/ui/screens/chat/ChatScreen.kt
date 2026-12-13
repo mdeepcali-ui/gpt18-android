@@ -439,12 +439,6 @@ fun ChatScreen(
 
 
                         // ⭐ media_action: زر التأكيد بالتدرج
-                        state.activeImage?.let { imgState ->
-                            GeneratedImageCard(
-                                state = imgState,
-                                modifier = androidx.compose.ui.Modifier.padding(bottom = 8.dp)
-                            )
-                        }
                         state.pendingMediaAction?.let { ma ->
                             com.gptplus18.app.ui.components.MediaActionButton(
                                 label = ma.label,
@@ -453,6 +447,17 @@ fun ChatScreen(
                             )
                         }
 
+                        state.activeImage?.let { imgState ->
+                            androidx.compose.foundation.layout.Row(
+                                modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Start
+                            ) {
+                                androidx.compose.foundation.layout.Box(modifier = androidx.compose.ui.Modifier.width(250.dp)) {
+                                    GeneratedImageCard(state = imgState)
+                                }
+                            }
+                        }
+                        
                         ChatComposer(
                             value = ui.input,
                             onValueChange = { ui.input = it },
