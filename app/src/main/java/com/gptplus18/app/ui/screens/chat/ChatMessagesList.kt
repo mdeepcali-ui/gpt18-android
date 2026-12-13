@@ -128,7 +128,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.ChatMessagesList(
             }
         }
     
-        state.activeImage?.let { imgState ->
+        (state.activeImage as? com.gptplus18.app.ui.components.GeneratedImageState.Pending)?.let { imgState ->
             item {
                 androidx.compose.foundation.layout.Row(
                     modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
