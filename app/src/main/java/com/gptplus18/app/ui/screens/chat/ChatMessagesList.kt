@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import com.gptplus18.app.ui.components.GeneratedImageCard
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -124,7 +125,22 @@ internal fun androidx.compose.foundation.layout.BoxScope.ChatMessagesList(
                 )
             }
         }
-    }
+    
+        state.activeImage?.let { imgState ->
+            item {
+                androidx.compose.foundation.layout.Row(
+                    modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Start
+                ) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = androidx.compose.ui.Modifier.widthIn(max = 280.dp)
+                    ) {
+                        GeneratedImageCard(state = imgState)
+                    }
+                }
+            }
+        }
+        }
 
     ScrollToBottomFab(
         visible = isScrolledUp,

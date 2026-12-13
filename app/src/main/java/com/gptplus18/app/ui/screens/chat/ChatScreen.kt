@@ -447,15 +447,7 @@ fun ChatScreen(
                             )
                         }
 
-                        state.activeImage?.let { imgState ->
-                            androidx.compose.foundation.layout.Row(
-                                modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Start
-                            ) {
-                                androidx.compose.foundation.layout.Box(modifier = androidx.compose.ui.Modifier.width(250.dp)) {
-                                    GeneratedImageCard(state = imgState)
-                                }
-                            }
+                        
                         }
                         
                         ChatComposer(
