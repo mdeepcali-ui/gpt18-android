@@ -153,9 +153,45 @@ private fun ActionIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, de
 
 @Composable
 private fun PendingBox(label: String) {
+    var progress by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (progress < 99) {
+            kotlinx.coroutines.delay(200)
+            progress += (1..3).random()
+            if (progress > 99) progress = 99
+        }
+    }
+
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         ShimmerBox(Modifier.fillMaxSize())
-        Text(label, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, modifier = Modifier.padding(16.dp))
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            val transition = rememberInfiniteTransition(label = "dots")
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (i in 0 until 3) {
+                    val alpha by transition.animateFloat(
+                        initialValue = 0.2f, targetValue = 1f,
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(600, delayMillis = i * 200),
+                            repeatMode = RepeatMode.Reverse
+                        ),
+                        label = "dotAlpha"
+                    )
+                    Box(
+                        Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = alpha))
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "نرسم ملامحها... $progress%",
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 
