@@ -1005,9 +1005,14 @@ class ChatViewModel @Inject constructor(
                             )
                         }
                         is StreamEvent.Done -> {
-                android.util.Log.d("MEDIA_DBG", "Before Done: isSending=${_state.value.isSending}, pending=${_state.value.pendingMediaAction}")
-                            if (ev.sessionId > 0) finalSid = ev.sessionId
-                        }
+                                if (ev.sessionId > 0) finalSid = ev.sessionId
+                                _state.value = _state.value.copy(
+                                    messages = _state.value.messages.map { m ->
+                                        if (m.id == -2 && m.ts == assistantTs) m.copy(id = if (ev.sessionId > 0) ev.sessionId else 1) else m
+                                    },
+                                    activeImage = null
+                                )
+                            }
                         is StreamEvent.Error -> {
                             _state.value = _state.value.copy(
                                 messages = _state.value.messages.filterNot { it.id == -2 && it.ts == assistantTs },
