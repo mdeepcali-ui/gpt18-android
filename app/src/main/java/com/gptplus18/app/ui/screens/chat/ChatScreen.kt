@@ -447,8 +447,7 @@ fun ChatScreen(
                             )
                         }
 
-                        
-                        }
+                                                }
                         
                         ChatComposer(
                             value = ui.input,
