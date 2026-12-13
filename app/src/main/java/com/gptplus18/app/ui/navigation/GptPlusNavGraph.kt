@@ -50,6 +50,7 @@ object Routes {
     const val SETTINGS = "settings"
     const val ABOUT = "about"
     const val ADMIN = "admin"
+    const val PROMPTS = "prompts"
     const val SERVERS = "servers"
     const val PROJECTS = "projects"
 }
@@ -318,7 +319,14 @@ fun GptPlusNavGraph(
             composable(Routes.ABOUT) {
                 AboutScreen(onBack = { navController.popBackStack() })
             }
-            composable(Routes.ADMIN) { AdminScreen() }
+            composable(Routes.ADMIN) {
+                AdminScreen(onOpenPrompts = { navController.navigate(Routes.PROMPTS) })
+            }
+            composable(Routes.PROMPTS) {
+                com.gptplus18.app.ui.screens.prompts.PromptsScreen(
+                    onBack = { navController.popBackStack() }
+                )
+            }
         }
     }
 }

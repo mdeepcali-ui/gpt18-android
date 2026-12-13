@@ -386,6 +386,30 @@ interface ApiService {
         @Path("sessionId") sessionId: Int,
     ): Response<ChatActiveTaskResponse>
 
+
+    // ─── Admin Prompts ───
+    @GET("api/admin/prompts")
+    suspend fun promptsList(@Header("Authorization") auth: String): retrofit2.Response<com.gptplus18.app.data.models.PromptsList>
+
+    @GET("api/admin/prompts/{key}")
+    suspend fun promptGet(
+        @Header("Authorization") auth: String,
+        @Path("key") key: String,
+    ): retrofit2.Response<com.gptplus18.app.data.models.PromptFull>
+
+    @PUT("api/admin/prompts/{key}")
+    suspend fun promptUpdate(
+        @Header("Authorization") auth: String,
+        @Path("key") key: String,
+        @Body body: com.gptplus18.app.data.models.PromptUpdateRequest,
+    ): retrofit2.Response<okhttp3.ResponseBody>
+
+    @POST("api/admin/prompts/{key}/reset")
+    suspend fun promptReset(
+        @Header("Authorization") auth: String,
+        @Path("key") key: String,
+    ): retrofit2.Response<com.gptplus18.app.data.models.PromptFull>
+
 }
 
 data class BirthDateBody(val birth_date: String)

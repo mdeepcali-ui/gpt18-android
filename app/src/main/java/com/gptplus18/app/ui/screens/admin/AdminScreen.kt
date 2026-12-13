@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -44,7 +45,10 @@ enum class AdminTab { USERS, NOTIFICATIONS }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AdminScreen(vm: AdminViewModel = hiltViewModel()) {
+fun AdminScreen(
+    onOpenPrompts: () -> Unit = {},
+    vm: AdminViewModel = hiltViewModel(),
+) {
     val state by vm.state.collectAsState()
     var currentTab by remember { mutableStateOf(AdminTab.USERS) }
     var grantEmail by remember { mutableStateOf("") }
@@ -76,7 +80,10 @@ fun AdminScreen(vm: AdminViewModel = hiltViewModel()) {
                 },
                 actions = {
                     if (state.isOwner) {
-                        IconButton(onClick = {
+                        IconButton(onClick = onOpenPrompts) {
+                        Icon(Icons.Default.List, "البرومبتات", tint = Accent)
+                    }
+                    IconButton(onClick = {
                             vm.loadUsers()
                             vm.loadNotifStats()
                         }) {
