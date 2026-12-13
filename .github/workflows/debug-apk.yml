@@ -35,8 +35,8 @@ jobs:
       run: chmod +x gradlew
     - name: Build Debug APK
       run: |
-        ./gradlew assembleDebug --no-daemon --stacktrace || \
-        (echo "Retry after 15s..." && sleep 15 && ./gradlew assembleDebug --no-daemon --stacktrace)
+        ./gradlew assembleDebug -x processDebugGoogleServices --no-daemon --stacktrace || \
+        (echo "Retry after 15s..." && sleep 15 && ./gradlew assembleDebug -x processDebugGoogleServices --no-daemon --stacktrace)
     - name: Upload Debug APK
       uses: actions/upload-artifact@v4
       with:
