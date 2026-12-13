@@ -378,8 +378,7 @@ class ChatViewModel @Inject constructor(
         })
     }
     is StreamEvent.ImageReady -> {
-        _state.value = _state.value.copy(GeneratedImageState.Ready(ev.url, if (ev.h > 0) ev.w.toFloat() / ev.h else 1f))
-    }
+            }
     is StreamEvent.ImageError -> {
         _state.value = _state.value.copy(messages = _state.value.messages.map { m ->
             if (m.id == -2 && m.ts == assistantTs) m.copy(imageStatus = "ERROR") else m
@@ -981,8 +980,7 @@ class ChatViewModel @Inject constructor(
         })
     }
     is StreamEvent.ImageReady -> {
-        _state.value = _state.value.copy(GeneratedImageState.Ready(ev.url, if (ev.h > 0) ev.w.toFloat() / ev.h else 1f))
-    }
+            }
     is StreamEvent.ImageError -> {
         _state.value = _state.value.copy(messages = _state.value.messages.map { m ->
             if (m.id == -2 && m.ts == assistantTs) m.copy(imageStatus = "ERROR") else m
