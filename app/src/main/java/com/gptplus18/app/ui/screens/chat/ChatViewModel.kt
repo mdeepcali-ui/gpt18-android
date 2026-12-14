@@ -674,6 +674,18 @@ class ChatViewModel @Inject constructor(
                     val fileId = up.data.fileId ?: return@launch
                     when (val r = uploadRepo.processUploaded(fileId, caption, current.currentSessionId)) {
                         is Result.Success -> {
+                            if (r.data.mediaAction != null) {
+                                val ma = r.data.mediaAction
+                                _state.value = _state.value.copy(
+                                    pendingMediaAction = StreamEvent.MediaAction(
+                                        type = ma.type ?: "image_edit",
+                                        prompt = ma.prompt ?: "",
+                                        style = ma.style ?: "realistic",
+                                        targetUrl = ma.targetUrl,
+                                        label = ma.label ?: "✏️ عدّل الصورة",
+                                    )
+                                )
+                            }
                             val reply = r.data.reply ?: "تم"
                             val assistant = Message(
                                 id = (r.data.sessionId ?: 0),

@@ -18,8 +18,20 @@ data class ProcessUploadRequest(
     @SerializedName("session_id") val sessionId: Int? = null,
 )
 
+data class ProcessUploadMediaAction(
+    @SerializedName("type") val type: String? = null,
+    @SerializedName("prompt") val prompt: String? = null,
+    @SerializedName("style") val style: String? = null,
+    @SerializedName("target_url") val targetUrl: String? = null,
+    @SerializedName("label") val label: String? = null,
+)
+
 data class ProcessUploadResponse(
     @SerializedName("session_id") val sessionId: Int? = null,
+    @SerializedName("reply") val reply: String? = null,
+    @SerializedName("action") val action: String? = null,
+    @SerializedName("media_action") val mediaAction: ProcessUploadMediaAction? = null,
+) val sessionId: Int? = null,
     @SerializedName("reply") val reply: String? = null,
     @SerializedName("action") val action: String? = null,
 )
