@@ -31,9 +31,6 @@ data class ProcessUploadResponse(
     @SerializedName("reply") val reply: String? = null,
     @SerializedName("action") val action: String? = null,
     @SerializedName("media_action") val mediaAction: ProcessUploadMediaAction? = null,
-) val sessionId: Int? = null,
-    @SerializedName("reply") val reply: String? = null,
-    @SerializedName("action") val action: String? = null,
 )
 
 data class UploadTempMultiResponse(
