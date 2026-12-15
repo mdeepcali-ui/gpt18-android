@@ -887,6 +887,18 @@ class ChatViewModel @Inject constructor(
                     is Result.Success -> {
                         val reply = r.data.reply ?: "تم"
                         finalSessionId = r.data.sessionId ?: finalSessionId
+                        if (r.data.mediaAction != null) {
+                            val ma = r.data.mediaAction
+                            _state.value = _state.value.copy(
+                                pendingMediaAction = StreamEvent.MediaAction(
+                                    type = ma.type ?: "image_edit",
+                                    prompt = ma.prompt ?: "",
+                                    style = ma.style ?: "realistic",
+                                    targetUrl = ma.targetUrl,
+                                    label = ma.label ?: "✏️ عدّل الصورة",
+                                )
+                            )
+                        }
                         _state.value = _state.value.copy(
                             messages = _state.value.messages.map { m ->
                                 if (m.id == -2 && m.ts == analyzingTs) {
