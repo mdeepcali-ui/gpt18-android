@@ -31,7 +31,7 @@ fun PromptsScreen(
     vm: PromptsViewModel = hiltViewModel(),
 ) {
     val state by vm.state.collectAsState()
-    val tabs = listOf("chat" to "💬 شات", "media" to "🎨 ميديا", "code" to "💻 برمجة", "router" to "🧠 موجّه")
+    val tabs = listOf("chat" to "💬 شات", "media" to "🎨 ميديا", "edit_router" to "✏️ تعديل الصور", "code" to "💻 برمجة", "router" to "🧠 موجّه")
     var currentTab by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(state.message, state.error) {
