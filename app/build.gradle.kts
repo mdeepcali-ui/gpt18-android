@@ -29,8 +29,8 @@ android {
         // كل دقيقة → +1 | النطاق: ~59M حالياً، ينمو تدريجياً
         // مضمون: > 30,000,070 (النسخة الحالية)
         val _epochMinutes: Long = System.currentTimeMillis() / 60_000L
-        versionCode = 30000096
-        versionName = "5.7.4-crash-thread"
+        versionCode = 30000097
+        versionName = "5.7.5-separate-history"
         vectorDrawables { useSupportLibrary = true }
 
         buildConfigField("String", "BASE_URL", "\"https://gptplus18.com/\"")

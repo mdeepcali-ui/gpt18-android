@@ -282,7 +282,7 @@ fun ChatScreen(
                 },
                 onSessionsClick = {
                     ui.showSessionsList = true
-                    vm.loadAllSessions()   // ⭐ v5.0.13: إعادة تحميل عند الفتح
+                    vm.loadSessions()   // ⭐ سجل الشات فقط
                     scope.launch { drawerState.close() }
                 },
                 lastSessionTitle = state.sessions.firstOrNull()?.title,
@@ -353,23 +353,19 @@ fun ChatScreen(
 
                 if (ui.showSessionsList) {
                     var isRefreshing by remember { mutableStateOf(false) }
-                    LaunchedEffect(state.allSessions) { isRefreshing = false }
+                    LaunchedEffect(state.sessions) { isRefreshing = false }
                     PullToRefreshBox(
                         isRefreshing = isRefreshing,
-                        onRefresh = { isRefreshing = true; vm.loadAllSessions() },
+                        onRefresh = { isRefreshing = true; vm.loadSessions() },
                         modifier = Modifier.fillMaxSize(),
                     ) {
-                        AllSessionsListView(
-                            sessions = state.allSessions,
-                            onOpenChat = {
+                        SessionsList(
+                            sessions = state.sessions,
+                            onOpen = {
                                 vm.openSession(it.id)
                                 ui.showSessionsList = false
                             },
-                            onOpenCode = { session ->
-                                ui.showSessionsList = false
-                                onNavigateToCode(session.id)
-                            },
-                            onLongPressChat = { ui.deleteDialogFor = it.toChatSession() },
+                            onLongPress = { ui.deleteDialogFor = it },
                         )
                     }
                 } else {
