@@ -27,6 +27,34 @@ class GptPlus18App : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         appContext = applicationContext
+
+        // ⭐ CrashReporter — يرسل الـ stack trace للسيرفر عند أي انهيار
+        val _defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            try {
+                val sw = java.io.StringWriter()
+                throwable.printStackTrace(java.io.PrintWriter(sw))
+                val trace = sw.toString().take(15000)
+                val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+                val device = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} / Android ${android.os.Build.VERSION.RELEASE}"
+                val body = org.json.JSONObject().apply {
+                    put("version", version)
+                    put("device", device)
+                    put("trace", trace)
+                }.toString()
+                val url = java.net.URL("https://gptplus18.com/api/crash/report")
+                val conn = url.openConnection() as java.net.HttpURLConnection
+                conn.requestMethod = "POST"
+                conn.doOutput = true
+                conn.connectTimeout = 4000
+                conn.readTimeout = 4000
+                conn.setRequestProperty("Content-Type", "application/json")
+                conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                conn.responseCode
+                conn.disconnect()
+            } catch (_: Throwable) { }
+            _defaultHandler?.uncaughtException(thread, throwable)
+        }
 // ═══ Firebase Init ═══
         try {
             FirebaseApp.initializeApp(this)
