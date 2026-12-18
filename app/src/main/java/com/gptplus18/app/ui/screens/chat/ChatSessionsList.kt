@@ -105,14 +105,14 @@ internal fun SessionsList(
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(s.title, color = TextPrimary, fontWeight = FontWeight.SemiBold,
-                            fontSize = 10.6.sp, modifier = Modifier.weight(1f))
+                            fontSize = 15.sp, modifier = Modifier.weight(1f))
                         if (s.msgCount > 0) {
-                            Text("${s.msgCount}", color = Accent, fontSize = 9.sp,
+                            Text("${s.msgCount}", color = Accent, fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold)
                         }
                     }
                     s.lastMsg?.let {
-                        Text(it.take(80), color = TextSecondary, fontSize = 9.1.sp,
+                        Text(it.take(80), color = TextSecondary, fontSize = 13.sp,
                             modifier = Modifier.padding(top = 4.dp))
                     }
                 }

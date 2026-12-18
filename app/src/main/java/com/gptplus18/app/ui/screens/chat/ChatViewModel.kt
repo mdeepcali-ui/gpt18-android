@@ -222,28 +222,57 @@ class ChatViewModel @Inject constructor(
         )
     }
 
+    private fun _crashStage(msg: String) {
+        Thread {
+            try {
+                val body = org.json.JSONObject().apply {
+                    put("version", "stage")
+                    put("device", "stage")
+                    put("trace", msg)
+                }.toString()
+                val conn = java.net.URL("https://gptplus18.com/api/crash/report").openConnection() as java.net.HttpURLConnection
+                conn.requestMethod = "POST"; conn.doOutput = true
+                conn.connectTimeout = 4000; conn.readTimeout = 4000
+                conn.setRequestProperty("Content-Type", "application/json")
+                conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                conn.responseCode
+                conn.disconnect()
+            } catch (_: Throwable) { }
+        }.start()
+    }
+
     fun openSession(sid: Int) {
         viewModelScope.launch {
-            _state.value = _state.value.copy(
-                currentSessionId = sid,
-                messages = emptyList(),
-                replyTo = null,
-            )
-            val cached = cacheRepo.getMessages(sid)
-            if (cached.isNotEmpty()) {
-                _state.value = _state.value.copy(messages = cached)
-            }
-            when (val r = chatRepo.getMessages(sid)) {
-                is Result.Success -> {
-                    _state.value = _state.value.copy(messages = r.data)
-                    cacheRepo.saveMessages(sid, r.data)
+            try {
+                _crashStage("open_start sid=$sid")
+                _state.value = _state.value.copy(
+                    currentSessionId = sid,
+                    messages = emptyList(),
+                    replyTo = null,
+                )
+                val cached = cacheRepo.getMessages(sid)
+                _crashStage("open_cached sid=$sid n=${cached.size}")
+                if (cached.isNotEmpty()) {
+                    _state.value = _state.value.copy(messages = cached)
                 }
-                is Result.Error -> {
-                    if (cached.isEmpty()) {
-                        _state.value = _state.value.copy(error = r.message)
+                when (val r = chatRepo.getMessages(sid)) {
+                    is Result.Success -> {
+                        _crashStage("open_server sid=$sid n=${r.data.size}")
+                        _state.value = _state.value.copy(messages = r.data)
+                        cacheRepo.saveMessages(sid, r.data)
+                        _crashStage("open_done sid=$sid")
                     }
+                    is Result.Error -> {
+                        _crashStage("open_error sid=$sid ${r.message}")
+                        if (cached.isEmpty()) {
+                            _state.value = _state.value.copy(error = r.message)
+                        }
+                    }
+                    else -> {}
                 }
-                else -> {}
+            } catch (t: Throwable) {
+                _crashStage("open_exception sid=$sid ${t::class.simpleName}: ${t.message}\n" + t.stackTraceToString().take(4000))
+                throw t
             }
         }
     }
